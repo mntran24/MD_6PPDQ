@@ -1,0 +1,36 @@
+#Air - water interface input file
+
+units metal					#this specifies that lengths are in Angstrom, times in ps, energies in eV
+dimension 3					#the system is 3-D
+atom_style full					#for each atom in the initial structure file, lammps will expect the charge and xyz coordinates
+pair_style lj/cut/coul/long 12.0		#inter-atomic interactions are of the Lennard-Jones 6-12 + Coulomb form; for both types of interaction, the long-range part (beyond 10 Angstrom) is treated in reciprocal space
+bond_style harmonic				#bonds vibrate harmonically
+angle_style harmonic				#angles bend harmonically
+
+read_data Air_water.lj				#this is the file where LAMMPS will read the initial structure
+
+pair_coeff 1 1 6.73853e-3 3.16556		#this specifies the two parameters of the O-O Van der Waals interactions (in the Lennard-Jones 6-12 format)
+pair_coeff 2 2 0.0 0.0				#same for the H-H Van der Waals interactions
+pair_modify mix arithmetic			#applies the Lorentz-Berthelot combining rules for LJ interactions between unlike atoms
+
+kspace_style pppm 0.001
+
+timestep 0.0001					#the time-step is 0.1 fs
+run_style verlet				#equations of motion are solved with the Verlet algorithm
+group water type 1 2				#this defines a group called “water” containing all atoms of type 1 (O) or 2 (H)
+fix 1 water shake 0.0001 20 10000 b 1 a 1	#this applies the “shake” algorithm to all molecules in the group “water”, which keeps the water molecules rigid
+fix 2 all nve/limit 0.002				#this solves the equations of motion for all atoms in the NVE ensemble (constant number of atoms, volume, and energy) with the constrain that atoms can’t move by more than 0.1 A in a single time-step (this is useful to keep the system from heating up too much during the initial equilibration)
+fix 3 all momentum 1 linear 1 1 1		#this resets the overall momentum of the simulation cell to zero every 1 steps (i.e., at the end of the simulation)
+
+thermo_style one				#this specifies the format of the thermodynamic output
+thermo 100					#this specifies that thermodynamic output will be printed every 100 steps
+dump 1 all dcd 100 Air_water_01.dcd		#this specifies that the coordinates of all atoms every 100 steps will be written to a dump file with the .dcd format (this will give a trajectory file)
+dump 2 all xyz 1000000 Air_water_01.xyz		#this specifies that the coordinates of all atoms every 1000000 steps (i.e., only once during the simulation) will be written to a dump file with the .xyz format (this will give a file with only the initial structure)
+
+dump_modify 2 element O H			#this modifies the dump file named 2 so that the headers are the names of the elements (O and H)
+
+run 10000					#this runs the simulation for 10000 steps (1 ps)
+
+unfix 2
+
+write_restart Air_water_01.save			#this writes a restart file at the end of the simulation

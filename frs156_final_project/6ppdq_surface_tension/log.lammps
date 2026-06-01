@@ -1,0 +1,152 @@
+LAMMPS (22 Jul 2025 - Update 3)
+#6ppd-quinone surface tension input file
+
+units real					#this specifies that lengths are in Angstrom, times in ps, energies in eV
+dimension 3					#the system is 3-D
+atom_style full					#for each atom in the initial structure file, lammps will expect the charge and xyz coordinates
+pair_style lj/cut/coul/long 10.0		#inter-atomic interactions are of the Lennard-Jones 6-12 + Coulomb form; for both types of interaction, the long-range part (beyond 10 Angstrom) is treated in reciprocal space
+bond_style harmonic				#bonds vibrate harmonically
+angle_style harmonic				#angles bend harmonically
+dihedral_style opls
+
+read_data UNK_BF0A8D.lmp				#this is the file where LAMMPS will read the initial structure
+Reading data file ...
+  orthogonal box = (0 0 0) to (10 15 10)
+  1 by 2 by 2 MPI processor grid
+  reading atoms ...
+  44 atoms
+  scanning bonds ...
+  2 = max bonds/atom
+  scanning angles ...
+  6 = max angles/atom
+  scanning dihedrals ...
+  12 = max dihedrals/atom
+  orthogonal box = (0 0 0) to (10 15 10)
+  1 by 2 by 2 MPI processor grid
+  reading bonds ...
+  45 bonds
+  reading angles ...
+  78 angles
+  reading dihedrals ...
+  111 dihedrals
+Finding 1-2 1-3 1-4 neighbors ...
+  special bond factors lj:    0        0        0       
+  special bond factors coul:  0        0        0       
+     4 = max # of 1-2 neighbors
+     9 = max # of 1-3 neighbors
+    17 = max # of 1-4 neighbors
+    21 = max # of special neighbors
+  special bonds CPU = 0.000 seconds
+  read_data CPU = 0.002 seconds
+replicate 7 7 7  				#replicate the simulation cell five times in each direction
+Replication is creating a 7x7x7 = 343 times larger system...
+  orthogonal box = (0 0 0) to (70 105 70)
+  1 by 2 by 2 MPI processor grid
+  15092 atoms
+  15435 bonds
+  26754 angles
+  38073 dihedrals
+Finding 1-2 1-3 1-4 neighbors ...
+  special bond factors lj:    0        0        0       
+  special bond factors coul:  0        0        0       
+     4 = max # of 1-2 neighbors
+     9 = max # of 1-3 neighbors
+    17 = max # of 1-4 neighbors
+    21 = max # of special neighbors
+  special bonds CPU = 0.001 seconds
+  replicate CPU = 0.002 seconds
+change_box all y final -30.0 150.0 units box
+Changing box ...
+  orthogonal box = (0 -30 0) to (70 150 70)
+
+pair_modify mix geometric			#geometric mixing rules for interactions between unlike atoms
+
+special_bonds lj/coul 0.0 0.0 0.5	#Ignore pairwise interactions between atoms connected through a bond or an angle, and scale them by half if connected through a dihedral (default for the OPLS force field)
+Finding 1-2 1-3 1-4 neighbors ...
+  special bond factors lj:    0        0        0.5     
+  special bond factors coul:  0        0        0.5     
+     4 = max # of 1-2 neighbors
+     9 = max # of 1-3 neighbors
+    17 = max # of 1-4 neighbors
+    21 = max # of special neighbors
+  special bonds CPU = 0.001 seconds
+
+kspace_style pppm 0.01
+
+timestep 1					#the time-step is 1 fs
+run_style verlet				#equations of motion are solved with the Verlet algorithm
+fix 2 all nve				#this solves the equations of motion for all atoms in the NVE ensemble (constant number of atoms, volume, and energy) with the constrain that atoms can’t move by more than 0.1 A in a single time-step (this is useful to keep the system from heating up too much during the initial equilibration)
+fix 3 all momentum 1 linear 1 1 1		#this resets the overall momentum of the simulation cell to zero every 1 steps (i.e., at the end of the simulation)
+
+thermo_style one				#this specifies the format of the thermodynamic output
+thermo 1000					#this specifies that thermodynamic output will be printed every 100 steps
+dump 1 all dcd 1000 6ppd_tension_01.dcd		#this specifies that the coordinates of all atoms every 100 steps will be written to a dump file with the .dcd format (this will give a trajectory file)
+dump 2 all xyz 1000000 6ppd_tension_01.xyz		#this specifies that the coordinates of all atoms every 1000000 steps (i.e., only once during the simulation) will be written to a dump file with the .xyz format (this will give a file with only the initial structure)
+
+dump_modify 2 element C C C C C C N C C C O C C C O N C C C C C C H H H H H H H H H H H H H H H H H H H H H H			#this modifies the dump file named 2 so that the headers are the names of the elements
+
+run 10000					#this runs the simulation for 10000 steps (1 ps)
+PPPM initialization ...
+  using 12-bit tables for long-range coulomb
+  G vector (1/distance) = 0.13097385
+  grid = 9 24 9
+  stencil order = 5
+  estimated absolute RMS force accuracy = 0.48231708
+  estimated relative force accuracy = 0.0014524836
+  using double precision FFTW3
+  3d grid and FFT values/proc = 2380 540
+Generated 946 of 946 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 12
+  ghost atom cutoff = 12
+  binsize = 6, bins = 12 30 12
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut/coul/long, perpetual
+      attributes: half, newton on
+      pair build: half/bin/newton
+      stencil: half/bin/3d
+      bin: standard
+Per MPI rank memory allocation (min/avg/max) = 15.61 | 16.01 | 16.6 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+         0   0             -6660.8834      13601.733      6940.8499      1604.3033    
+      1000   121.25764     -6318.1654      9445.603       8582.0192      34.436374    
+      2000   139.39197     -5200.1691      7453.5753      8523.7318      1012.4328    
+      3000   139.78171     -5640.783       8627.2871      9274.3614      394.56619    
+      4000   134.24025     -6556.5219      9163.7793      8645.8409      824.99256    
+      5000   142.2276      -6533.9499      8923.1843      8787.1161     -319.27572    
+      6000   151.17283     -7754.9512      9249.2208      8294.5379     -326.39783    
+      7000   156.74599     -7809.5429      9208.1849      8449.6105     -179.29774    
+      8000   151.12705     -7569.9702      9186.5039      8414.7428     -263.42401    
+      9000   157.45029     -7751.4213      9168.235       8499.4638     -277.35501    
+     10000   156.5085      -7822.2921      9396.7958      8614.7888     -9.2711243    
+Loop time of 48.8885 on 4 procs for 10000 steps with 15092 atoms
+
+Performance: 17.673 ns/day, 1.358 hours/ns, 204.547 timesteps/s, 3.087 Matom-step/s
+99.5% CPU use with 4 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 23.976     | 27.943     | 32.284     |  62.2 | 57.16
+Bond    | 4.6818     | 5.6286     | 6.6093     |  34.2 | 11.51
+Kspace  | 7.4219     | 12.115     | 16.428     | 102.6 | 24.78
+Neigh   | 1.7171     | 1.7183     | 1.7194     |   0.1 |  3.51
+Comm    | 0.49867    | 1.1296     | 1.7321     |  49.9 |  2.31
+Output  | 0.0017079  | 0.00193    | 0.0023224  |   0.5 |  0.00
+Modify  | 0.23534    | 0.26171    | 0.28959    |   5.0 |  0.54
+Other   |            | 0.08993    |            |       |  0.18
+
+Nlocal:           3773 ave        4362 max        3227 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+Nghost:        7036.75 ave        7910 max        6217 min
+Histogram: 2 0 0 0 0 0 0 0 0 2
+Neighs:         519864 ave      560395 max      473543 min
+Histogram: 1 1 0 0 0 0 0 0 0 2
+
+Total # of neighbors = 2079457
+Ave neighs/atom = 137.78538
+Ave special neighs/atom = 10.363636
+Neighbor list builds = 211
+Dangerous builds = 0

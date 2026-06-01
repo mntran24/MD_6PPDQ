@@ -1,0 +1,92 @@
+REMARK LIGPARGEN GENERATED PDB FILE
+ATOM      1  C00 UNK     1       1.000   1.000   0.000
+ATOM      2  C01 UNK     1      -0.534   1.000   0.000
+ATOM      3  H02 UNK     1      -0.881   1.000   1.040
+ATOM      4  C03 UNK     1      -1.030   2.282  -0.695
+ATOM      5  C04 UNK     1      -2.558   2.498  -0.739
+ATOM      6  C05 UNK     1      -3.200   2.493   0.647
+ATOM      7  C06 UNK     1      -2.859   3.822  -1.449
+ATOM      8  N07 UNK     1      -1.036  -0.203  -0.680
+ATOM      9  C08 UNK     1      -1.347  -1.360   0.043
+ATOM     10  C09 UNK     1      -0.542  -1.960   0.925
+ATOM     11  C0A UNK     1      -0.965  -3.114   1.719
+ATOM     12  O0B UNK     1      -0.293  -3.484   2.680
+ATOM     13  C0C UNK     1      -2.224  -3.828   1.333
+ATOM     14  C0D UNK     1      -3.023  -3.237   0.430
+ATOM     15  C0E UNK     1      -2.699  -1.967  -0.201
+ATOM     16  O0F UNK     1      -3.521  -1.407  -0.919
+ATOM     17  N0G UNK     1      -2.341  -5.070   1.929
+ATOM     18  C0H UNK     1      -3.466  -5.817   2.314
+ATOM     19  C0I UNK     1      -4.787  -5.376   2.195
+ATOM     20  C0J UNK     1      -5.855  -6.184   2.602
+ATOM     21  C0K UNK     1      -5.615  -7.446   3.134
+ATOM     22  C0M UNK     1      -4.307  -7.900   3.260
+ATOM     23  C0N UNK     1      -3.247  -7.115   2.803
+ATOM     24  H0O UNK     1       1.375   1.772   0.678
+ATOM     25  H0P UNK     1       1.399   1.198  -0.998
+ATOM     26  H0Q UNK     1       1.424   0.046   0.328
+ATOM     27  H0R UNK     1      -0.652   2.297  -1.726
+ATOM     28  H0S UNK     1      -0.573   3.142  -0.184
+ATOM     29  H0T UNK     1      -3.024   1.703  -1.332
+ATOM     30  H0U UNK     1      -2.669   3.159   1.335
+ATOM     31  H0V UNK     1      -3.202   1.486   1.075
+ATOM     32  H0W UNK     1      -4.243   2.825   0.594
+ATOM     33  H0X UNK     1      -2.434   4.671  -0.902
+ATOM     34  H0Y UNK     1      -3.939   3.980  -1.537
+ATOM     35  H0Z UNK     1      -2.438   3.823  -2.460
+ATOM     36  H10 UNK     1      -1.833   0.007  -1.293
+ATOM     37  H11 UNK     1       0.470  -1.631   1.107
+ATOM     38  H12 UNK     1      -3.959  -3.668   0.115
+ATOM     39  H13 UNK     1      -1.525  -5.276   2.517
+ATOM     40  H14 UNK     1      -5.017  -4.385   1.825
+ATOM     41  H15 UNK     1      -6.875  -5.817   2.499
+ATOM     42  H16 UNK     1      -6.446  -8.071   3.448
+ATOM     43  H17 UNK     1      -4.108  -8.866   3.715
+ATOM     44  H18 UNK     1      -2.239  -7.524   2.830
+TER 
+CONECT    1    2 
+CONECT    2    3 
+CONECT    2    4 
+CONECT    4    5 
+CONECT    5    6 
+CONECT    5    7 
+CONECT    2    8 
+CONECT    8    9 
+CONECT    9   10 
+CONECT   10   11 
+CONECT   11   12 
+CONECT   11   13 
+CONECT   13   14 
+CONECT    9   15 
+CONECT   15   16 
+CONECT   13   17 
+CONECT   17   18 
+CONECT   18   19 
+CONECT   19   20 
+CONECT   20   21 
+CONECT   21   22 
+CONECT   18   23 
+CONECT    1   24 
+CONECT    1   25 
+CONECT    1   26 
+CONECT    4   27 
+CONECT    4   28 
+CONECT    5   29 
+CONECT    6   30 
+CONECT    6   31 
+CONECT    6   32 
+CONECT    7   33 
+CONECT    7   34 
+CONECT    7   35 
+CONECT    8   36 
+CONECT   10   37 
+CONECT   14   38 
+CONECT   17   39 
+CONECT   19   40 
+CONECT   20   41 
+CONECT   21   42 
+CONECT   22   43 
+CONECT   23   44 
+CONECT   14   15 
+CONECT   22   23 
+END

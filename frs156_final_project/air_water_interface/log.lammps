@@ -1,0 +1,132 @@
+LAMMPS (22 Jul 2025 - Update 1)
+#Air - water interface input file
+
+units metal					#this specifies that lengths are in Angstrom, times in ps, energies in eV
+dimension 3					#the system is 3-D
+atom_style full					#for each atom in the initial structure file, lammps will expect the charge and xyz coordinates
+pair_style lj/cut/coul/long 12.0		#inter-atomic interactions are of the Lennard-Jones 6-12 + Coulomb form; for both types of interaction, the long-range part (beyond 10 Angstrom) is treated in reciprocal space
+bond_style harmonic				#bonds vibrate harmonically
+angle_style harmonic				#angles bend harmonically
+
+read_data Air_water.lj				#this is the file where LAMMPS will read the initial structure
+Reading data file ...
+  orthogonal box = (0 0 0) to (32 110 32)
+  1 by 2 by 1 MPI processor grid
+  reading atoms ...
+  5700 atoms
+  scanning bonds ...
+  2 = max bonds/atom
+  scanning angles ...
+  1 = max angles/atom
+  orthogonal box = (0 0 0) to (32 110 32)
+  1 by 2 by 1 MPI processor grid
+  reading bonds ...
+  3800 bonds
+  reading angles ...
+  1900 angles
+Finding 1-2 1-3 1-4 neighbors ...
+  special bond factors lj:    0        0        0       
+  special bond factors coul:  0        0        0       
+     2 = max # of 1-2 neighbors
+     1 = max # of 1-3 neighbors
+     1 = max # of 1-4 neighbors
+     2 = max # of special neighbors
+  special bonds CPU = 0.001 seconds
+  read_data CPU = 0.031 seconds
+
+pair_coeff 1 1 6.73853e-3 3.16556		#this specifies the two parameters of the O-O Van der Waals interactions (in the Lennard-Jones 6-12 format)
+pair_coeff 2 2 0.0 0.0				#same for the H-H Van der Waals interactions
+pair_modify mix arithmetic			#applies the Lorentz-Berthelot combining rules for LJ interactions between unlike atoms
+
+kspace_style pppm 0.001
+
+timestep 0.0001					#the time-step is 0.1 fs
+run_style verlet				#equations of motion are solved with the Verlet algorithm
+group water type 1 2				#this defines a group called “water” containing all atoms of type 1 (O) or 2 (H)
+5700 atoms in group water
+fix 1 water shake 0.0001 20 10000 b 1 a 1	#this applies the “shake” algorithm to all molecules in the group “water”, which keeps the water molecules rigid
+Finding SHAKE clusters ...
+       0 = # of size 2 clusters
+       0 = # of size 3 clusters
+       0 = # of size 4 clusters
+    1900 = # of frozen angles
+  find clusters CPU = 0.000 seconds
+fix 2 all nve/limit 0.002				#this solves the equations of motion for all atoms in the NVE ensemble (constant number of atoms, volume, and energy) with the constrain that atoms can’t move by more than 0.1 A in a single time-step (this is useful to keep the system from heating up too much during the initial equilibration)
+fix 3 all momentum 1 linear 1 1 1		#this resets the overall momentum of the simulation cell to zero every 1 steps (i.e., at the end of the simulation)
+
+thermo_style one				#this specifies the format of the thermodynamic output
+thermo 100					#this specifies that thermodynamic output will be printed every 100 steps
+dump 1 all dcd 100 Air_water_01.dcd		#this specifies that the coordinates of all atoms every 100 steps will be written to a dump file with the .dcd format (this will give a trajectory file)
+dump 2 all xyz 1000000 Air_water_01.xyz		#this specifies that the coordinates of all atoms every 1000000 steps (i.e., only once during the simulation) will be written to a dump file with the .xyz format (this will give a file with only the initial structure)
+
+dump_modify 2 element O H			#this modifies the dump file named 2 so that the headers are the names of the elements (O and H)
+
+run 1000					#this runs the simulation for 10000 steps (1 ps)
+PPPM initialization ...
+  using 12-bit tables for long-range coulomb
+  G vector (1/distance) = 0.18118927
+  grid = 9 24 9
+  stencil order = 5
+  estimated absolute RMS force accuracy = 0.0084070055
+  estimated relative force accuracy = 0.00058383422
+  using double precision FFTW3
+  3d grid and FFT values/proc = 3332 972
+Generated 1 of 1 mixed pair_coeff terms from arithmetic mixing rule
+WARNING: Should not use fix nve/limit with fix shake or fix rattle (src/fix_nve_limit.cpp:76)
+Neighbor list info ...
+  update: every = 1 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 14
+  ghost atom cutoff = 14
+  binsize = 7, bins = 5 16 5
+  1 neighbor lists, perpetual/occasional/extra = 1 0 0
+  (1) pair lj/cut/coul/long, perpetual
+      attributes: half, newton on
+      pair build: half/bin/newton
+      stencil: half/bin/3d
+      bin: standard
+SHAKE stats (type/ave/delta/count) on step 0
+Bond:   1   1         4.996e-15       3800
+Angle:  1   109.47    4.54747e-13     1900
+Per MPI rank memory allocation (min/avg/max) = 12.3 | 18.11 | 23.92 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+         0   0              154.83246      0              154.83246      16542.124    
+       100   21.77782       146.85136      0              157.54556      16321.451    
+       200   59.98014       118.56918      0              148.02299      15247.813    
+       300   100.56773      66.32737       0              115.71209      13300.206    
+       400   141.47647     -14.012821      0              55.460516      10354.071    
+       500   166.11617     -105.92873      0             -24.355842      6964.8938    
+       600   167.27808     -184.22075      0             -102.0773       4177.1348    
+       700   181.42991     -244.04945      0             -154.95661      2412.6788    
+       800   203.14355     -296.60107      0             -196.84554      1507.4205    
+       900   225.08131     -363.08198      0             -252.55371      748.48354    
+      1000   245.53488     -450.77472      0             -330.20254     -351.74116    
+Loop time of 17.6495 on 2 procs for 1000 steps with 5700 atoms
+
+Performance: 0.490 ns/day, 49.026 hours/ns, 56.659 timesteps/s, 322.955 katom-step/s
+99.8% CPU use with 2 MPI tasks x no OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 7.6298     | 12.009     | 16.389     | 126.4 | 68.04
+Bond    | 0.00024276 | 0.00031713 | 0.00039151 |   0.0 |  0.00
+Kspace  | 0.98587    | 5.2097     | 9.4335     | 185.1 | 29.52
+Neigh   | 0.037296   | 0.037342   | 0.037388   |   0.0 |  0.21
+Comm    | 0.064379   | 0.21677    | 0.36917    |  32.7 |  1.23
+Output  | 0.0019285  | 0.0024095  | 0.0028905  |   1.0 |  0.01
+Modify  | 0.15462    | 0.15826    | 0.1619     |   0.9 |  0.90
+Other   |            | 0.01553    |            |       |  0.09
+
+Nlocal:           2850 ave        3900 max        1800 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Nghost:          12080 ave       14390 max        9770 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+Neighs:    1.46216e+06 ave 1.99924e+06 max      925074 min
+Histogram: 1 0 0 0 0 0 0 0 0 1
+
+Total # of neighbors = 2924311
+Ave neighs/atom = 513.03702
+Ave special neighs/atom = 2
+Neighbor list builds = 1
+Dangerous builds = 0

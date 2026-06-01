@@ -1,0 +1,34 @@
+#CHA_zeolite CLAYFF input file
+
+units metal
+dimension 3
+atom_style charge
+pair_style lj/cut/coul/long 12.0
+pair_modify mix arithmetic
+
+read_data cha_clayff.lmp
+reset_timestep 0
+
+pair_coeff 1 1 6.73853e-3 3.16556	#O-O interaction (CLAYFF model)
+pair_coeff 2 2 7.98102e-8 3.30203	#Si-Si interaction (CLAYFF model)
+special_bonds lj/coul 0 1 1
+
+kspace_style pppm 0.01
+timestep 0.001
+run_style verlet
+group framework type 1 2
+
+thermo_style one
+thermo 1000
+
+dump 1 all dcd 1000 cha_clayff_01.dcd
+dump 2 all xyz 1000000 cha_clayff_01.xyz
+dump_modify 2 element O Si
+
+fix 8 framework spring/self 10.0
+fix 2b framework langevin 300 300 0.0124 48279
+fix 2c framework nve
+
+run 20000
+
+write_restart cha_clayff_01.save

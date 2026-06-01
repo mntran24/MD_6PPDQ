@@ -1,0 +1,28 @@
+#6ppd quinone surface tension input file
+
+units real
+dimension 3
+atom_style full
+pair_style lj/cut/coul/long 12.0
+bond_style harmonic
+angle_style harmonic
+dihedral_style opls
+
+read_restart 6ppd_tension_01.save			#this reads the restart file written by the file control01
+reset_timestep 0				#resets the time-step counter to zero
+
+pair_modify mix geometric
+
+kspace_style pppm 0.01
+
+timestep 1
+run_style verlet
+fix 2 all nvt temp 298.0 298.0 100		#this solves the equation of motion for all atoms in the NVT ensemble (constant number of atoms, volume, and temperature) with initial and final T = 298 K; the simulation cell and fictitious “thermostat” are coupled with a time-scale of 1 ps
+
+thermo_style one
+thermo 1000
+dump 1 all dcd 5000 6ppd_tension_02.dcd
+
+run 1000000
+
+write_restart 6ppd_tension_02.save

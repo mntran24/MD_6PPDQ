@@ -1,0 +1,31 @@
+#Air - water interface input file
+
+units metal
+dimension 3
+atom_style full
+pair_style lj/cut/coul/long 12.0
+bond_style harmonic
+angle_style harmonic
+
+read_restart Air_water_01.save			#this reads the restart file written by the file control01
+reset_timestep 0				#resets the time-step counter to zero
+
+pair_coeff 1 1 6.73853e-3 3.16556
+pair_coeff 2 2 0.0 0.0
+pair_modify mix arithmetic
+
+kspace_style pppm 0.001
+
+timestep 0.001
+run_style verlet
+group water type 1 2
+fix 1 water shake 0.0001 20 0000 b 1 a 1
+fix 2 all nvt temp 298.0 298.0 1.0		#this solves the equation of motion for all atoms in the NVT ensemble (constant number of atoms, volume, and temperature) with initial and final T = 298 K; the simulation cell and fictitious “thermostat” are coupled with a time-scale of 1 ps
+
+thermo_style one
+thermo 1000
+dump 1 all dcd 100 Air_water_02.dcd
+
+run 10000
+
+write_restart Air_water_02.save

@@ -1,0 +1,20 @@
+LAMMPS (22 Jul 2025 - Update 3)
+#methane input file
+
+units real 				#defines the units (lengths in A, time in ps, energy in eV, pressure in bar, …)
+dimension 3 				#the simulation cell is three-dimensional
+atom_style full				#atoms are defined by their partial charge + xyz coordinates
+pair_style lj/cut/coul/long 10.0	#LJ + Coulomb interactions; short-range cutoff at 12 A; long-range Coulomb treated in reciprocal space
+bond_style harmonic			#bond-stretch interactions are harmonic
+angle_style harmonic			#angle-bend interactions are harmonic
+dihedral_style opls			#dihedral (torsion) interactions are in the OPLS format
+pair_modify mix geometric		#geometric mixing rule for interactions between unlike atoms (this is the convention for the OPLS force field)
+
+read_data UNK_BF0A8D.lmp			#read the input file (contains a single molecule in a 8 x 8 x 8 A cell)
+Reading data file ...
+  orthogonal box = (-2.30273 0.06685 -6.67325) to (47.69727 50.06685 43.32675)
+  2 by 2 by 2 MPI processor grid
+ERROR: Must define improper_style before Improper Coeffs (src/read_data.cpp:871)
+Last input line: read_data UNK_BF0A8D.lmp #read the input file (contains a single molecule in a 8 x 8 x 8 A cell)
+--> parsed line: read_data UNK_BF0A8D.lmp 
+                           ^^^^^^^^^^^^^^

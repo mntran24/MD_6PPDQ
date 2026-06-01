@@ -1,0 +1,37 @@
+#6ppd-quinone surface tension input file
+
+units real					#this specifies that lengths are in Angstrom, times in ps, energies in eV
+dimension 3					#the system is 3-D
+atom_style full					#for each atom in the initial structure file, lammps will expect the charge and xyz coordinates
+pair_style lj/cut/coul/long 10.0		#inter-atomic interactions are of the Lennard-Jones 6-12 + Coulomb form; for both types of interaction, the long-range part (beyond 10 Angstrom) is treated in reciprocal space
+bond_style harmonic				#bonds vibrate harmonically
+angle_style harmonic				#angles bend harmonically
+dihedral_style opls
+
+read_data UNK_BF0A8D.lmp				#this is the file where LAMMPS will read the initial structure
+replicate 7 7 7  				#replicate the simulation cell five times in each direction
+change_box all y final -50.0 130.0 units box
+
+pair_modify mix geometric			#geometric mixing rules for interactions between unlike atoms
+
+special_bonds lj/coul 0.0 0.0 0.5	#Ignore pairwise interactions between atoms connected through a bond or an angle, and scale them by half if connected through a dihedral (default for the OPLS force field)
+
+kspace_style pppm 0.01
+
+timestep 1					#the time-step is 1 fs
+run_style verlet				#equations of motion are solved with the Verlet algorithm
+fix 2 all nve				#this solves the equations of motion for all atoms in the NVE ensemble (constant number of atoms, volume, and energy) with the constrain that atoms can’t move by more than 0.1 A in a single time-step (this is useful to keep the system from heating up too much during the initial equilibration)
+fix 3 all momentum 1 linear 1 1 1		#this resets the overall momentum of the simulation cell to zero every 1 steps (i.e., at the end of the simulation)
+
+thermo_style one				#this specifies the format of the thermodynamic output
+thermo 1000					#this specifies that thermodynamic output will be printed every 100 steps
+dump 1 all dcd 1000 6ppd_tension_01.dcd		#this specifies that the coordinates of all atoms every 100 steps will be written to a dump file with the .dcd format (this will give a trajectory file)
+dump 2 all xyz 1000000 6ppd_tension_01.xyz		#this specifies that the coordinates of all atoms every 1000000 steps (i.e., only once during the simulation) will be written to a dump file with the .xyz format (this will give a file with only the initial structure)
+
+dump_modify 2 element C C C C C C N C C C O C C C O N C C C C C C H H H H H H H H H H H H H H H H H H H H H H			#this modifies the dump file named 2 so that the headers are the names of the elements
+
+run 1000000					#this runs the simulation for 10000 steps (1 ps)
+
+unfix 2
+
+write_restart 6ppd_tension_01.save			#this writes a restart file at the end of the simulation
